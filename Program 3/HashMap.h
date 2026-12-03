@@ -6,8 +6,8 @@
 // std::unordered_map, std::map, or std::hash anywhere in this file or in
 // HashMap.tpp.
 //
-// Name:
-// SDSU ID:
+// Name: Malachi Winder
+// SDSU ID: 134145125
 //
 // RULES
 //  - Do NOT change anything in the public section. The grader compiles
@@ -101,6 +101,8 @@ private:
     void rehash(std::size_t newBucketCount);
 
     // Add your own private members below this line.
+    const Node* find(const std::string& key) const;
+
 };
 
 #include "HashMap.tpp"

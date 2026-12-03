@@ -8,8 +8,8 @@
 //       see the assignment handout for its definition).
 // State which one you implemented in the comment below.
 //
-// Name:
-// SDSU ID:
+// Name: Malachi Winder
+// SDSU ID: 134145125
 // Variant implemented (standard RB or LLRB):
 //
 // RULES
@@ -96,6 +96,21 @@ private:
     std::size_t size_ = 0;
 
     // Add your own private members below this line.
+    static bool isRed(const Node* node);
+
+    static Node* rotateLeft(Node* node);
+    static Node* rotateRight(Node* node);
+
+    static void flipColors(Node* node);
+
+    Node* insert(Node* node, const K& key, const V& value, bool& inserted);
+
+    static const Node* findNode(const Node* node, const K& key);
+
+    static void destroy(Node* node);
+    static int subtreeHeight(const Node* node);
+    static void appendKeys(const Node* node, std::vector<K>& result);
+
 };
 
 #include "TreeMap.tpp"
