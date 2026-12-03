@@ -1,7 +1,7 @@
 // experiment.cpp -- measurements for Part C.
 //
-// Name:
-// SDSU ID:
+// Name: Malachi Winder
+// SDSU ID: 134145125
 //
 // Build:  make experiment
 // Run:    ./experiment <your SDSU ID>
@@ -9,6 +9,7 @@
 // The program writes four CSV files in the current directory. The headers
 // are fixed so the instructor or ISA can re-run your program and compare
 // results; do not change them. Fill in each TODO block.
+
 
 #include <algorithm>
 #include <chrono>
@@ -89,6 +90,18 @@ int main(int argc, char* argv[]) {
         std::ofstream out("hash_growth.csv");
         out << "n,bucket_count,load_factor,longest_chain\n";
         // TODO
+
+        HashMap<int> map;
+        for (std::size_t i = 0; i < N; ++i)
+        {
+            map.put(keys[i], static_cast<int>(i));
+            if ((i + 1) % 1000 == 0)
+            {
+                out << (i + 1) << ',' << map.bucketCount() << ','
+                    << map.loadFactor() << ',' << map.longestChain() << '\n';
+            }
+        }
+        out.close();
     }
 
     // E2: Hash quality. For both weakHash and HashMap<int>::hashString,
@@ -99,6 +112,32 @@ int main(int argc, char* argv[]) {
         std::ofstream out("hash_quality.csv");
         out << "hash,chain_length,bucket_count\n";   // hash is "weak" or "mine"
         // TODO
+        constexpr std::size_t bucketCount = 65536;
+        for (int which = 0; which < 2; ++which)
+        {
+            std::vector<std::size_t> counts(bucketCount, 0);
+            for (const auto& key : keys)
+            {
+                const std::size_t hash = which == 0 ? weakHash(key) : HashMap<int>::hashString(key);
+                ++counts[hash % bucketCount];
+            }
+            const std::size_t maximum = *std::max_element(counts.begin(), counts.end());
+            std::vector<std::size_t> histogram(maximum + 1, 0);
+            for (std::size_t length : counts)
+            {
+                ++histogram[length];
+            }
+
+            const char* label = which == 0 ? "weak" : "mine";
+            for (std::size_t length = 0; length < histogram.size(); ++length)
+            {
+                if (histogram[length] != 0)
+                {
+                    out << label << ',' << length << ',' << histogram[length] << '\n';
+                }
+            }
+        }
+        out.close();
     }
 
     // E3: Tree height. For n = 2^10, 2^11, ..., 2^17, build a TreeMap<int,int>
@@ -108,6 +147,37 @@ int main(int argc, char* argv[]) {
         std::ofstream out("tree_height.csv");
         out << "n,order,height,log2_n,bound_2log2_n_plus_1\n";  // order is "sorted" or "random"
         // TODO
+        for (int exponent = 10; exponent <= 17; ++exponent)
+        {
+            const int n = 1 << exponent;
+            const double logN = std::log2(static_cast<double>(n));
+            const double bound = 2.0 * std::log2(static_cast<double>(n) + 1.0);
+            for (int which = 0; which < 2; ++which)
+            {
+                TreeMap<int, int> tree;
+                if (which == 0)
+                {
+                    for (int key = 0; key < n; ++key)
+                    {
+                        tree.put(key, key);
+                    }
+                }
+                else
+                {
+                    for (int key : shuffledInts(seed, n))
+                    {
+                        tree.put(key, key);
+                    }
+                }
+                if (tree.size() != static_cast<std::size_t>(n) || tree.height() > bound)
+                {
+                    throw std::runtime_error("tree height trial failed verification");
+                }
+
+                out << n << ',' << (which == 0 ? "sorted" : "random") << ',' << tree.height() << ',' << logN << ',' << bound << '\n';
+            }
+        }
+        out.close();
     }
 
     // E4: Timing. Using the N string keys, time (a) putting every key and
@@ -117,6 +187,7 @@ int main(int argc, char* argv[]) {
         std::ofstream out("timing.csv");
         out << "structure,operation,n,median_seconds\n";  // structure is "hash" or "tree"; operation is "put" or "get"
         // TODO
+        const auto hashTimes = benchmark<HashMap<int>>(keys);
     }
 
     std::cout << "Wrote hash_growth.csv, hash_quality.csv, tree_height.csv, timing.csv\n";
