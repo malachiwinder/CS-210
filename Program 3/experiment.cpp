@@ -10,7 +10,8 @@
 // are fixed so the instructor or ISA can re-run your program and compare
 // results; do not change them. Fill in each TODO block.
 
-
+#include <array>
+#include <stdexcept>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -187,7 +188,55 @@ int main(int argc, char* argv[]) {
         std::ofstream out("timing.csv");
         out << "structure,operation,n,median_seconds\n";  // structure is "hash" or "tree"; operation is "put" or "get"
         // TODO
-        const auto hashTimes = benchmark<HashMap<int>>(keys);
+        const auto benchmark = [&](auto makeMap) {
+            std::array<double, 3> putTimes{};
+            std::array<double, 3> getTimes{};
+            const auto expectedSum = static_cast<std::uint64_t>(N) * (N - 1) / 2;
+
+            for (std::size_t trial = 0; trial < putTimes.size(); ++trial) {
+                auto map = makeMap();
+
+                putTimes[trial] = timeIt([&] {
+                    for (std::size_t i = 0; i < N; ++i) {
+                        map.put(keys[i], static_cast<int>(i));
+                    }
+                });
+
+                if (map.size() != N) {
+                    throw std::runtime_error("Timing trial lost inserted keys");
+                }
+
+                std::uint64_t sum = 0;
+                std::size_t missing = 0;
+                getTimes[trial] = timeIt([&] {
+                    for (const auto& key : keys) {
+                        const auto value = map.get(key);
+                        if (value.has_value()) {
+                            sum += static_cast<std::uint64_t>(*value);
+                        } else {
+                            ++missing;
+                        }
+                    }
+                });
+
+                if (missing != 0 || sum != expectedSum) {
+                    throw std::runtime_error("Timing trial returned incorrect values");
+                }
+            }
+
+            std::sort(putTimes.begin(), putTimes.end());
+            std::sort(getTimes.begin(), getTimes.end());
+            return std::array<double, 2>{putTimes[1], getTimes[1]};
+        };
+
+        const auto hashTimes = benchmark([] { return HashMap<int>{}; });
+        const auto treeTimes = benchmark([] { return TreeMap<std::string, int>{}; });
+
+        out << "hash,put," << N << ',' << hashTimes[0] << '\n';
+        out << "hash,get," << N << ',' << hashTimes[1] << '\n';
+        out << "tree,put," << N << ',' << treeTimes[0] << '\n';
+        out << "tree,get," << N << ',' << treeTimes[1] << '\n';
+        out.close();
     }
 
     std::cout << "Wrote hash_growth.csv, hash_quality.csv, tree_height.csv, timing.csv\n";

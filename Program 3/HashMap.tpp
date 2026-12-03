@@ -82,12 +82,12 @@ template <class V>
 std::optional<V> HashMap<V>::get(const std::string& key) const {
     // TODO
     const Node* Node = findNode(key);
-    if (node == nullptr)
+    if (Node == nullptr)
     {
         return std::nullopt;
     }
 
-    return node -> value;
+    return Node -> value;
 
 #if 0
     (void)key;
