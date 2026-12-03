@@ -81,13 +81,13 @@ bool HashMap<V>::put(const std::string& key, const V& value) {
 template <class V>
 std::optional<V> HashMap<V>::get(const std::string& key) const {
     // TODO
-    const Node* node = findNode(key);
+    const Node* Node = findNode(key);
     if (node == nullptr)
     {
         return std::nullopt;
     }
 
-    return node->value;
+    return node -> value;
 
 #if 0
     (void)key;
@@ -109,6 +109,8 @@ bool HashMap<V>::contains(const std::string& key) const {
 template <class V>
 bool HashMap<V>::remove(const std::string& key) {
     // TODO
+    const std::size_t index = hashString(key) % buckets_.size();
+
     // link could be a head or previous node's next pointer
     Node** link = &buckets_[index];
     while (*link != nullptr)
@@ -160,7 +162,7 @@ template <class V>
 std::size_t HashMap<V>::longestChain() const {
     // TODO
     std::size_t longest = 0;
-    for (const Node* node : buckets_)
+    for (const Node* head : buckets_)
     {
         std::size_t length = 0;
         for (const Node* node = head; node != nullptr; node = node -> next)

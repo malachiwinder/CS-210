@@ -101,7 +101,7 @@ private:
     void rehash(std::size_t newBucketCount);
 
     // Add your own private members below this line.
-    const Node* find(const std::string& key) const;
+    const Node* findNode(const std::string& key) const;
 
 };
 
