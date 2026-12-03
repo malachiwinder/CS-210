@@ -21,7 +21,7 @@ HashMap<V>::HashMap(std::size_t initialBuckets) {
     // TODO
     (void)initialBuckets;
 
-    if (intialBuckets == 0)
+    if (initialBuckets == 0)
     {
         throw std::invalid_argument("HashMap needs at least 1 bucket");
     }
@@ -45,7 +45,7 @@ HashMap<V>::~HashMap() {
 template <class V>
 bool HashMap<V>::put(const std::string& key, const V& value) {
     // TODO
-    std::size_t bucket = hashString(key) % buckets_.size();
+    std::size_t index = hashString(key) % buckets_.size();
     for (Node* node = buckets_[index]; node != nullptr; node = node->next)
     {
         if (node -> key == key)
@@ -160,9 +160,13 @@ template <class V>
 std::size_t HashMap<V>::longestChain() const {
     // TODO
     std::size_t longest = 0;
-    for (const Node* node = head; node != nullptr; node = node -> next)
+    for (const Node* node : buckets_)
     {
-        ++length;
+        std::size_t length = 0;
+        for (const Node* node = head; node != nullptr; node = node -> next)
+        {
+            ++length;
+        }
 
         if (length > longest)
         {
